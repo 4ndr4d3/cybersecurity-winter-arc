@@ -1,0 +1,1120 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="color-scheme" content="dark">
+<link rel="icon" href="data:,">
+<title>Winter Arc — Tracker de Cibersegurança</title>
+<style>
+:root{
+  --bg:#080b10; --bg2:#0d1118; --bg3:#131924; --bg4:#1a2233;
+  --border:rgba(255,255,255,.10); --border2:rgba(255,255,255,.18);
+  --text:#f0f2f8; --text2:#9ba8bf; --text3:#5a6a85;
+  --accent:#00d4aa; --accent2:#3b9eff;
+  --red:#ff4757; --orange:#ff6b35; --yellow:#ffd32a; --green:#00d4aa;
+  --mono:ui-monospace,"Courier New",Courier,monospace;
+  --sans:-apple-system,BlinkMacSystemFont,"Segoe UI",system-ui,sans-serif;
+  --r:8px; --rl:12px;
+}
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+html{scroll-behavior:smooth}
+body{background:var(--bg);color:var(--text);font-family:var(--sans);font-size:14.5px;line-height:1.6;overflow-x:hidden;
+  padding-bottom:max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px))}
+button,input,textarea{font:inherit;color:inherit}
+button{cursor:pointer}
+:focus-visible{outline:2px solid var(--accent2);outline-offset:2px}
+
+.app{display:flex;min-height:100vh}
+/* ---------- sidebar (StrikeMap-style) ---------- */
+.sidebar{background:var(--bg2);border-right:1px solid var(--border);display:flex;flex-direction:column;
+  width:232px;min-width:232px;height:100vh;overflow-y:auto;position:sticky;top:0;flex-shrink:0}
+.sidebar-logo{padding:20px 18px 14px;border-bottom:1px solid var(--border)}
+.logo-tag{font-family:var(--mono);font-size:10px;color:var(--accent);letter-spacing:.12em;text-transform:uppercase;margin-bottom:4px}
+.logo-name{font-size:20px;font-weight:700;color:var(--text);line-height:1.25}
+.logo-name .flake{color:var(--accent2)}
+.logo-sub{font-size:12px;color:var(--text2);margin-top:4px;line-height:1.45}
+.daybox{margin:14px 14px 4px;background:rgba(0,212,170,.07);border:1px solid rgba(0,212,170,.25);
+  border-radius:var(--rl);padding:12px 14px;display:flex;align-items:center;gap:12px}
+.daybox .num{font-family:var(--mono);font-size:30px;font-weight:700;color:var(--accent);line-height:1}
+.daybox .lbl{font-family:var(--mono);font-size:10px;letter-spacing:.1em;text-transform:uppercase;color:var(--text2);line-height:1.5}
+.nav{padding:12px 10px;display:grid;gap:2px}
+.nav a{display:flex;align-items:center;gap:9px;padding:8px 10px;border-radius:var(--r);color:var(--text2);
+  text-decoration:none;font-size:13.5px;min-height:40px}
+.nav a:hover{background:var(--bg3);color:var(--text)}
+.nav .dot{display:inline-block;width:7px;height:7px;border-radius:50%;background:var(--accent2);flex-shrink:0}
+.sidebar-setup{padding:12px 14px;border-top:1px solid var(--border);display:grid;gap:12px}
+.field{display:flex;flex-direction:column;gap:5px;min-width:0}
+.field label{font-family:var(--mono);font-size:10px;letter-spacing:.08em;text-transform:uppercase;color:var(--text3)}
+.field input,.field textarea{min-height:42px;padding:8px 11px;border:1px solid var(--border2);border-radius:var(--r);
+  background:var(--bg3);font-size:13.5px;width:100%;min-width:0;color-scheme:dark}
+.field input:focus,.field textarea:focus{outline:1px solid var(--accent);border-color:var(--accent)}
+.sidebar-footer{margin-top:auto;border-top:1px solid var(--border);padding:12px 16px;font-size:12px;color:var(--text3);line-height:1.55}
+
+/* ---------- main / topbar ---------- */
+.main{flex:1;min-width:0}
+.topbar{display:flex;align-items:center;justify-content:space-between;padding:13px 22px;
+  border-bottom:1px solid var(--border);background:var(--bg);position:sticky;top:0;z-index:40;gap:12px;flex-wrap:wrap}
+.topbar-title{font-size:16px;font-weight:700;color:var(--text)}
+.topbar-meta{font-family:var(--mono);font-size:11px;color:var(--text3);margin-top:2px}
+.topbar-right{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.lang{display:flex;gap:2px;background:var(--bg2);border:1px solid var(--border);border-radius:var(--rl);padding:4px}
+.lang button{padding:6px 14px;border-radius:7px;border:none;background:none;color:var(--text2);
+  font-family:var(--mono);font-size:13px;font-weight:700;min-height:36px;min-width:52px}
+.lang button:hover{color:var(--text)}
+.lang button[aria-pressed="true"]{background:var(--accent);color:#000}
+.btn{padding:8px 14px;border-radius:var(--r);font-size:13px;cursor:pointer;transition:all .15s;
+  display:inline-flex;align-items:center;justify-content:center;gap:6px;border:none;white-space:nowrap;min-height:42px;font-weight:600}
+.btn-ghost{background:none;border:1px solid var(--border2);color:var(--text2)}
+.btn-ghost:hover{background:var(--bg3);color:var(--text)}
+.btn-primary{background:var(--accent);color:#000;font-weight:700}
+.btn-primary:hover{filter:brightness(1.08)}
+.content{padding:20px 22px 44px;max-width:1180px}
+.lede{color:var(--text2);font-size:14.5px;line-height:1.6;max-width:680px;margin-bottom:20px}
+
+/* ---------- phases strip ---------- */
+.phases-wrap{margin-bottom:20px}
+.phases-header{display:flex;align-items:center;justify-content:space-between;gap:14px;margin-bottom:10px;flex-wrap:wrap}
+.phases-header-title{font-size:13px;font-weight:600;color:var(--text2)}
+.global-progress{display:flex;align-items:center;gap:10px}
+.global-pct{font-family:var(--mono);font-size:13px;color:var(--accent);font-weight:700}
+.global-bar{height:4px;background:rgba(255,255,255,.07);border-radius:2px;overflow:hidden;width:140px}
+.global-bar-fill{height:100%;background:var(--accent);border-radius:2px;transition:width .4s;width:0}
+.phases-grid{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));border-radius:var(--rl);overflow:hidden;border:1px solid var(--border)}
+.phase-item{padding:13px 14px;background:var(--bg2);border:none;border-right:1px solid var(--border);
+  position:relative;cursor:pointer;transition:background .15s;min-width:0;text-align:left;color:var(--text)}
+.phase-item:last-child{border-right:none}
+.phase-item:hover{background:var(--bg3)}
+.phase-item.done{background:rgba(0,212,170,.05)}
+.phase-item.done::after{content:"";position:absolute;bottom:0;left:0;right:0;height:2px;background:var(--green)}
+.phase-num{font-family:var(--mono);font-size:10px;color:var(--text3);margin-bottom:4px}
+.phase-name{font-size:13px;font-weight:600;color:var(--text);line-height:1.35;overflow-wrap:anywhere}
+.phase-status{font-family:var(--mono);font-size:10px;letter-spacing:.06em;text-transform:uppercase;color:var(--text3);margin-top:3px}
+.phase-item.done .phase-status{color:var(--accent)}
+
+/* ---------- stat cards ---------- */
+.stats-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:11px;margin-bottom:20px}
+.stat-card{background:var(--bg2);border:1px solid var(--border);border-radius:var(--rl);padding:15px 17px;position:relative;overflow:hidden}
+.stat-card::before{content:"";position:absolute;top:0;left:0;right:0;height:2px}
+.stat-card.cg::before{background:linear-gradient(90deg,var(--green),transparent)}
+.stat-card.cb::before{background:linear-gradient(90deg,var(--accent2),transparent)}
+.stat-card.co::before{background:linear-gradient(90deg,var(--orange),transparent)}
+.stat-card.cy::before{background:linear-gradient(90deg,var(--yellow),transparent)}
+.stat-label{font-family:var(--mono);font-size:10px;color:var(--text3);letter-spacing:.07em;text-transform:uppercase;margin-bottom:7px}
+.stat-val{font-size:28px;font-weight:700;color:var(--text);line-height:1;margin-bottom:4px;font-family:var(--mono)}
+.stat-sub{font-size:12px;color:var(--text2)}
+
+/* ---------- panels / layout ---------- */
+.grid{display:grid;grid-template-columns:minmax(0,1.55fr) minmax(290px,1fr);gap:13px;align-items:start}
+.col-main,.col-side{display:grid;gap:13px;align-content:start;min-width:0}
+.panel{background:var(--bg2);border:1px solid var(--border);border-radius:var(--rl);overflow:hidden;scroll-margin-top:76px}
+.panel-head{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:12px 15px;border-bottom:1px solid var(--border);flex-wrap:wrap}
+.panel-title{font-size:14px;font-weight:600;color:var(--text);display:flex;align-items:center;gap:8px}
+.panel-badge{background:var(--bg4);color:var(--text2);font-family:var(--mono);font-size:11px;padding:2px 8px;border-radius:20px;white-space:nowrap}
+.panel-body{padding:15px}
+.panel-sub{color:var(--text2);font-size:13px;line-height:1.55;margin-bottom:14px}
+
+/* ---------- tasks ---------- */
+.task{padding:12px;border:1px solid var(--border);border-radius:var(--r);margin-bottom:9px;background:var(--bg3);transition:border-color .15s,background .15s}
+.task:last-child{margin-bottom:0}
+.task.done{border-color:rgba(0,212,170,.45);background:rgba(0,212,170,.05)}
+.task .check{display:flex;align-items:flex-start;gap:10px;cursor:pointer;min-height:40px;font-weight:600;font-size:14px}
+.task input[type=checkbox]{width:18px;height:18px;accent-color:var(--accent);flex:none;cursor:pointer;margin-top:2px}
+.task .hint{display:block;font-weight:400;font-size:12.5px;color:var(--text2);margin-top:1px;line-height:1.45}
+.task .detail{margin-top:9px}
+.task .detail input{width:100%;min-height:40px;padding:8px 11px;border:1px solid var(--border2);border-radius:var(--r);background:var(--bg2);font-size:13.5px}
+.task .detail input:focus{outline:1px solid var(--accent);border-color:var(--accent)}
+.stepper{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-top:6px}
+.stepper button{width:44px;height:44px;border-radius:var(--r);border:1px solid var(--border2);background:var(--bg2);font-size:20px;font-weight:700;line-height:1}
+.stepper button:hover{background:var(--bg4)}
+.stepper .count{font-family:var(--mono);font-size:20px;font-weight:700;min-width:70px;text-align:center}
+.pips{display:flex;gap:5px;flex-wrap:wrap}
+.pip{width:15px;height:15px;border-radius:4px;border:1px solid var(--border2);background:var(--bg2)}
+.pip.on{background:var(--accent2);border-color:var(--accent2)}
+
+/* ---------- progress / timer ---------- */
+.ringwrap{display:flex;align-items:center;gap:18px;flex-wrap:wrap}
+.ring{position:relative;width:112px;height:112px;flex:none}
+.ring svg{transform:rotate(-90deg)}
+.ring .pct{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center}
+.ring .pct b{font-family:var(--mono);font-size:23px}
+.ring .pct span{font-size:9px;letter-spacing:.1em;text-transform:uppercase;color:var(--text3);font-weight:700;font-family:var(--mono)}
+.statlist{list-style:none;display:grid;gap:7px;font-size:13.5px;flex:1;min-width:170px}
+.statlist li{display:flex;justify-content:space-between;gap:12px;color:var(--text2)}
+.statlist b{font-family:var(--mono);color:var(--text)}
+.msg{margin-top:14px;font-size:13.5px;line-height:1.55;color:var(--text2)}
+.msg strong{color:var(--text)}
+.timer-display{font-family:var(--mono);font-size:42px;font-weight:700;text-align:center;letter-spacing:.04em;margin:4px 0 12px}
+.presets{display:flex;gap:6px;justify-content:center;flex-wrap:wrap;margin-bottom:12px}
+.chip{border:1px solid var(--border2);background:var(--bg3);border-radius:20px;padding:7px 14px;
+  font-weight:600;font-size:12.5px;min-height:40px;color:var(--text2)}
+.chip[aria-pressed="true"]{background:var(--accent2);border-color:var(--accent2);color:#000}
+.timer-btns{display:flex;gap:8px}
+.timer-btns .btn-primary{flex:1}
+.status{font-size:13px;font-weight:600;margin-top:12px;min-height:1.3em;color:var(--accent);line-height:1.5}
+
+/* ---------- rules / write-up / actions / history ---------- */
+.rules{list-style:none;counter-reset:rule;display:grid}
+.rules li{counter-increment:rule;display:flex;gap:12px;align-items:baseline;padding:8px 4px;
+  border-bottom:1px solid var(--border);font-size:13.5px;line-height:1.45;color:var(--text)}
+.rules li:last-child{border-bottom:0}
+.rules li::before{content:counter(rule,decimal-leading-zero);font-family:var(--mono);font-weight:700;color:var(--accent);font-size:11px;flex:none}
+.wu{display:grid;gap:12px}
+@media(min-width:640px){.wu{grid-template-columns:1fr 1fr}}
+.wu .field textarea{min-height:84px;resize:vertical;line-height:1.5}
+.actions{display:flex;flex-wrap:wrap;gap:8px}
+.actions .btn{flex:1 1 150px}
+.note{font-size:12.5px;color:var(--text2);line-height:1.55;margin-top:12px}
+.note strong{color:var(--text)}
+.history{list-style:none;display:grid;gap:9px}
+.history li{border:1px solid var(--border);border-radius:var(--r);padding:11px 14px;background:var(--bg3);font-size:13px;line-height:1.55;color:var(--text2)}
+.history b{font-family:var(--mono);color:var(--text);font-size:12.5px}
+.empty{color:var(--text2);font-size:13.5px;line-height:1.55}
+footer{margin-top:26px;padding-top:16px;border-top:1px solid var(--border);color:var(--text3);font-size:12.5px;line-height:1.6}
+footer p{margin-bottom:5px}
+footer strong{color:var(--text2)}
+
+/* ---------- mobile ---------- */
+@media(max-width:980px){
+  .grid{grid-template-columns:1fr}
+  .phases-grid{grid-template-columns:repeat(4,minmax(0,1fr))}
+  .phase-item{border-bottom:1px solid var(--border)}
+}
+@media(max-width:820px){
+  .app{flex-direction:column}
+  .sidebar{width:auto;min-width:0;height:auto;position:static;border-right:none;border-bottom:1px solid var(--border)}
+  .nav{display:flex;flex-wrap:wrap}
+  .sidebar-setup{grid-template-columns:1fr 1fr}
+  .sidebar-footer{margin-top:0}
+  .content{padding:16px 14px 40px}
+  .topbar{padding:11px 14px}
+  .stats-grid{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .phases-grid{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .timer-display{font-size:36px}
+}
+@media(max-width:420px){
+  .sidebar-setup{grid-template-columns:1fr}
+  .topbar-right{width:100%}
+  .lang{flex:1}
+  .lang button{flex:1}
+}
+@media (prefers-reduced-motion: reduce){
+  html{scroll-behavior:auto}
+  *{transition:none !important}
+}
+</style>
+</head>
+<body>
+<div class="app">
+
+  <aside class="sidebar">
+    <div class="sidebar-logo">
+      <p class="logo-tag">Cybersecurity // Winter Arc</p>
+      <p class="logo-name">Winter Arc <span class="flake" aria-hidden="true">❄</span></p>
+      <p class="logo-sub" data-i18n="tagline"></p>
+    </div>
+    <div class="daybox" aria-live="polite">
+      <span class="num" id="dayNum">1</span>
+      <span class="lbl" data-i18n="dayLabel"></span>
+    </div>
+    <nav class="nav" aria-label="Winter Arc">
+      <a href="#hoje"><span class="dot"></span><span data-i18n="navToday"></span></a>
+      <a href="#semana"><span class="dot"></span><span data-i18n="navWeek"></span></a>
+      <a href="#writeup"><span class="dot"></span><span data-i18n="navWriteup"></span></a>
+      <a href="#progresso"><span class="dot"></span><span data-i18n="navProgress"></span></a>
+      <a href="#regras"><span class="dot"></span><span data-i18n="navRules"></span></a>
+      <a href="#historico"><span class="dot"></span><span data-i18n="navHistory"></span></a>
+    </nav>
+    <div class="sidebar-setup">
+      <div class="field">
+        <label for="name" data-i18n="nameLabel"></label>
+        <input id="name" type="text" data-i18n-ph="namePh" autocomplete="off">
+      </div>
+      <div class="field">
+        <label for="start" data-i18n="startLabel"></label>
+        <input id="start" type="date">
+      </div>
+    </div>
+    <p class="sidebar-footer" data-i18n="principlesSide"></p>
+  </aside>
+
+  <div class="main">
+    <div class="topbar">
+      <div>
+        <div class="topbar-title" data-i18n="topTitle"></div>
+        <div class="topbar-meta" id="todayLabel"></div>
+      </div>
+      <div class="topbar-right">
+        <div class="lang" role="group" aria-label="Idioma / Language">
+          <button type="button" id="langPt" aria-pressed="true">PT</button>
+          <button type="button" id="langEn" aria-pressed="false">EN</button>
+        </div>
+        <button type="button" class="btn btn-ghost" id="btnCopyTop" data-i18n="copyTop"></button>
+      </div>
+    </div>
+
+    <div class="content">
+      <p class="lede" data-i18n="lede"></p>
+
+      <div class="phases-wrap">
+        <div class="phases-header">
+          <span class="phases-header-title" data-i18n="phasesTitle"></span>
+          <span class="global-progress">
+            <span class="global-bar"><span class="global-bar-fill" id="phaseBarFill" style="display:block"></span></span>
+            <span class="global-pct" id="phasePct">0%</span>
+          </span>
+        </div>
+        <div class="phases-grid" id="phases"></div>
+      </div>
+
+      <div class="stats-grid">
+        <div class="stat-card cg">
+          <p class="stat-label" data-i18n="statProgress"></p>
+          <p class="stat-val" id="statPct">0%</p>
+          <p class="stat-sub" data-i18n="statProgressSub"></p>
+        </div>
+        <div class="stat-card cb">
+          <p class="stat-label" data-i18n="statTasks"></p>
+          <p class="stat-val" id="statTasks">0/7</p>
+          <p class="stat-sub" data-i18n="statTasksSub"></p>
+        </div>
+        <div class="stat-card co">
+          <p class="stat-label" data-i18n="statJobs"></p>
+          <p class="stat-val" id="statJobs">0/10</p>
+          <p class="stat-sub" data-i18n="statJobsSub"></p>
+        </div>
+        <div class="stat-card cy">
+          <p class="stat-label" data-i18n="statArchived"></p>
+          <p class="stat-val" id="statArchived">0</p>
+          <p class="stat-sub" data-i18n="statArchivedSub"></p>
+        </div>
+      </div>
+
+      <div class="grid">
+        <div class="col-main">
+
+          <section class="panel" id="hoje" aria-labelledby="h-hoje">
+            <div class="panel-head">
+              <h2 class="panel-title" id="h-hoje" data-i18n="todayH"></h2>
+              <span class="panel-badge" data-i18n="todayBadge"></span>
+            </div>
+            <div class="panel-body">
+              <p class="panel-sub" data-i18n="todaySub"></p>
+              <div id="daily"></div>
+
+              <div class="task" id="task-vagas" style="margin-top:9px">
+                <div class="check" style="cursor:default">
+                  <span><span id="vagasTitle"></span><span class="hint" id="vagasHint"></span></span>
+                </div>
+                <div class="stepper">
+                  <button type="button" id="vagaMinus">−</button>
+                  <span class="count" id="vagaCount">0/10</span>
+                  <button type="button" id="vagaPlus">+</button>
+                  <span class="pips" id="vagaPips" aria-hidden="true"></span>
+                </div>
+              </div>
+
+              <div class="task" id="task-walk" style="margin-top:9px">
+                <label class="check" for="walk">
+                  <input type="checkbox" id="walk">
+                  <span><span id="walkTitle"></span><span class="hint" id="walkHint"></span></span>
+                </label>
+              </div>
+            </div>
+          </section>
+
+          <section class="panel" id="semana" aria-labelledby="h-semana">
+            <div class="panel-head">
+              <h2 class="panel-title" id="h-semana" data-i18n="weekH"></h2>
+              <span class="panel-badge" data-i18n="weekBadge"></span>
+            </div>
+            <div class="panel-body">
+              <p class="panel-sub" data-i18n="weekSub"></p>
+              <div id="weekly"></div>
+            </div>
+          </section>
+
+          <section class="panel" id="writeup" aria-labelledby="h-writeup">
+            <div class="panel-head">
+              <h2 class="panel-title" id="h-writeup" data-i18n="writeupH"></h2>
+              <span class="panel-badge" data-i18n="writeupBadge"></span>
+            </div>
+            <div class="panel-body">
+              <p class="panel-sub" data-i18n="writeupSub"></p>
+              <div class="wu">
+                <div class="field">
+                  <label for="wu-tentei" data-i18n="wuTentei"></label>
+                  <textarea id="wu-tentei" data-i18n-ph="wuTenteiPh"></textarea>
+                </div>
+                <div class="field">
+                  <label for="wu-travei" data-i18n="wuTravei"></label>
+                  <textarea id="wu-travei" data-i18n-ph="wuTraveiPh"></textarea>
+                </div>
+                <div class="field">
+                  <label for="wu-funcionou" data-i18n="wuFuncionou"></label>
+                  <textarea id="wu-funcionou" data-i18n-ph="wuFuncionouPh"></textarea>
+                </div>
+                <div class="field">
+                  <label for="wu-licao" data-i18n="wuLicao"></label>
+                  <textarea id="wu-licao" data-i18n-ph="wuLicaoPh"></textarea>
+                </div>
+              </div>
+            </div>
+          </section>
+
+          <section class="panel" id="acoes" aria-labelledby="h-acoes">
+            <div class="panel-head">
+              <h2 class="panel-title" id="h-acoes" data-i18n="actionsH"></h2>
+              <span class="panel-badge">.md · .json</span>
+            </div>
+            <div class="panel-body">
+              <p class="panel-sub" data-i18n="actionsSub"></p>
+              <div class="actions">
+                <button type="button" class="btn btn-primary" id="btnArchive" data-i18n="btnArchive"></button>
+                <button type="button" class="btn btn-ghost" id="btnCopy" data-i18n="btnCopy"></button>
+                <button type="button" class="btn btn-ghost" id="btnMd" data-i18n="btnMd"></button>
+                <button type="button" class="btn btn-ghost" id="btnJson" data-i18n="btnJson"></button>
+                <button type="button" class="btn btn-ghost" id="btnImport" data-i18n="btnImport"></button>
+                <input type="file" id="fileImport" accept="application/json,.json" hidden>
+              </div>
+              <p class="status" id="status" role="status" aria-live="polite"></p>
+              <p class="note" data-i18n-html="actionsNote"></p>
+            </div>
+          </section>
+
+          <section class="panel" id="historico" aria-labelledby="h-hist">
+            <div class="panel-head">
+              <h2 class="panel-title" id="h-hist" data-i18n="historyH"></h2>
+              <span class="panel-badge" id="historyBadge">0</span>
+            </div>
+            <div class="panel-body">
+              <p class="panel-sub" data-i18n="historySub"></p>
+              <ul class="history" id="history"></ul>
+              <p class="empty" id="historyEmpty" data-i18n="historyEmpty"></p>
+            </div>
+          </section>
+        </div>
+
+        <div class="col-side">
+          <section class="panel" id="progresso" aria-labelledby="h-prog">
+            <div class="panel-head">
+              <h2 class="panel-title" id="h-prog" data-i18n="progressH"></h2>
+              <span class="panel-badge" id="progressBadge">0%</span>
+            </div>
+            <div class="panel-body">
+              <div class="ringwrap">
+                <div class="ring" role="img" id="ringBox">
+                  <svg width="112" height="112" viewBox="0 0 112 112" aria-hidden="true">
+                    <circle cx="56" cy="56" r="48" fill="none" stroke="var(--bg4)" stroke-width="10"/>
+                    <circle id="ringArc" cx="56" cy="56" r="48" fill="none" stroke="var(--accent)" stroke-width="10"
+                            stroke-linecap="round" stroke-dasharray="301.6" stroke-dashoffset="301.6"/>
+                  </svg>
+                  <div class="pct"><b id="pct">0%</b><span data-i18n="pctLabel"></span></div>
+                </div>
+                <ul class="statlist">
+                  <li><span data-i18n="stDailyLabel"></span><b id="stDaily">0/7</b></li>
+                  <li><span data-i18n="stVagasLabel"></span><b id="stVagas">0/10</b></li>
+                  <li><span data-i18n="stWeeklyLabel"></span><b id="stWeekly">0/3</b></li>
+                  <li><span data-i18n="stArchivedLabel"></span><b id="stArchived">0</b></li>
+                </ul>
+              </div>
+              <p class="msg" id="msg"></p>
+            </div>
+          </section>
+
+          <section class="panel" id="timer" aria-labelledby="h-timer">
+            <div class="panel-head">
+              <h2 class="panel-title" id="h-timer" data-i18n="timerH"></h2>
+              <span class="panel-badge" data-i18n="timerBadge"></span>
+            </div>
+            <div class="panel-body">
+              <p class="panel-sub" data-i18n="timerSub"></p>
+              <div class="timer-display" id="timerDisplay">2:00:00</div>
+              <div class="presets" role="group" id="presets">
+                <button type="button" class="chip" data-min="120" aria-pressed="true" data-i18n="chipStudy"></button>
+                <button type="button" class="chip" data-min="180" aria-pressed="false" data-i18n="chipBounty"></button>
+                <button type="button" class="chip" data-min="240" aria-pressed="false" data-i18n="chipBlock"></button>
+              </div>
+              <div class="timer-btns">
+                <button type="button" class="btn btn-primary" id="timerToggle"></button>
+                <button type="button" class="btn btn-ghost" id="timerReset" data-i18n="timerReset"></button>
+              </div>
+              <p class="status" id="timerStatus" role="status" aria-live="polite"></p>
+            </div>
+          </section>
+
+          <section class="panel" id="regras" aria-labelledby="h-regras">
+            <div class="panel-head">
+              <h2 class="panel-title" id="h-regras" data-i18n="rulesH"></h2>
+              <span class="panel-badge">10</span>
+            </div>
+            <div class="panel-body">
+              <p class="panel-sub" data-i18n="rulesSub"></p>
+              <ol class="rules" id="rulesList"></ol>
+            </div>
+          </section>
+        </div>
+      </div>
+
+      <footer>
+        <p data-i18n-html="footerPrinciples"></p>
+        <p data-i18n="footerMade"></p>
+      </footer>
+    </div>
+  </div>
+</div>
+
+<script>
+(function(){
+  "use strict";
+
+  var I18N = {
+    pt: {
+      docTitle:"Winter Arc — Tracker de Cibersegurança",
+      tagline:"Estudo, lab, bug bounty e candidaturas — todos os dias.",
+      dayLabel:"dia do Winter Arc",
+      navToday:"Hoje", navWeek:"Semana & mês", navWriteup:"Write-up do dia",
+      navProgress:"Progresso", navRules:"As 10 regras", navHistory:"Dias arquivados",
+      nameLabel:"Seu nome ou @", namePh:"ex.: @seuuser", startLabel:"Dia 1 do seu arco",
+      principlesSide:"Honestidade > perfeição. Lab só em ambiente autorizado; bug bounty só dentro do escopo.",
+      topTitle:"Tracker do dia", copyTop:"Copiar resumo",
+      lede:"Seu arco de inverno, um dia de cada vez: no mínimo 2h de estudo, 1 lab, 1h de bug bounty, leitura, documentação e 10 candidaturas — sem walkthrough primeiro. Marque o dia, exporte seu tracker e volte amanhã.",
+      phasesTitle:"Blocos do dia",
+      statProgress:"Progresso", statProgressSub:"do dia de hoje",
+      statTasks:"Tarefas", statTasksSub:"blocos concluídos",
+      statJobs:"Vagas", statJobsSub:"candidaturas de hoje",
+      statArchived:"Arquivados", statArchivedSub:"dias fechados",
+      todayH:"Hoje", todayBadge:"checklist diário",
+      todaySub:"Marque só o que você fez de verdade — e anote o quê.",
+      vagasTitle:"Aplicar para 10 vagas", vagasHint:"Conte cada candidatura enviada hoje.",
+      vagasMinus:"Diminuir candidaturas", vagasPlus:"Aumentar candidaturas",
+      vagasShort:"Vagas", walkShort:"Sem walkthrough",
+      walkTitle:"Tentei sozinho antes do walkthrough",
+      walkHint:"Regra 7: travar faz parte. Walkthrough só depois de tentar.",
+      weekH:"Semana & mês", weekBadge:"ciclo maior",
+      weekSub:"O que fecha o ciclo além do dia a dia.",
+      writeupH:"Write-up do dia", writeupBadge:"documentar",
+      writeupSub:"Documentar o erro vale tanto quanto o acerto. Quatro linhas honestas já contam.",
+      wuTentei:"O que tentei primeiro", wuTenteiPh:"Recon, hipótese, primeiro comando…",
+      wuTravei:"Onde travei", wuTraveiPh:"O erro, a dúvida, o beco sem saída…",
+      wuFuncionou:"O que funcionou", wuFuncionouPh:"A técnica, o payload, a leitura que destravou…",
+      wuLicao:"Lição reutilizável", wuLicaoPh:"Checklist pra próxima vez…",
+      actionsH:"Guardar seu progresso",
+      actionsSub:"Esta página não salva sozinha: exporte o arquivo e importe quando voltar — seu tracker é seu, em qualquer aparelho.",
+      btnArchive:"Arquivar dia e começar outro", btnCopy:"Copiar resumo do dia",
+      btnMd:"Baixar tracker (.md)", btnJson:"Exportar (.json)", btnImport:"Importar (.json)",
+      actionsNote:"Dica: guarde o <strong>.json</strong> no seu repositório do Winter Arc. O <strong>.md</strong> já sai no formato de post/README, pronto pra publicar.",
+      historyH:"Dias arquivados", historySub:"Nesta sessão e nos arquivos que você importar.",
+      historyEmpty:"Nenhum dia arquivado ainda. Feche o de hoje e ele aparece aqui.",
+      progressH:"Progresso de hoje", pctLabel:"do dia",
+      stDailyLabel:"Tarefas do dia", stVagasLabel:"Vagas aplicadas",
+      stWeeklyLabel:"Semana & mês", stArchivedLabel:"Dias arquivados",
+      timerH:"Timer de foco", timerBadge:"mín. 2h", timerSub:"Blocos de no mínimo 2h — o estudo do dia começa em 2h e pode passar disso.",
+      chipStudy:"Estudo · mín. 2h", chipBounty:"Bloco · 3h", chipBlock:"Bloco · 4h",
+      timerStart:"Começar", timerPause:"Pausar", timerResume:"Continuar",
+      timerRestart:"Começar de novo", timerReset:"Zerar",
+      timerDone:"Bloco fechado. Marca a tarefa e documenta o que aprendeu.",
+      rulesH:"As 10 regras", rulesSub:"O contrato do arco. Sem inventar experiência, certificação ou bounty.",
+      rules:["No mínimo 2h de estudo por dia","1 lab por dia (HTB / TryHackMe / PortSwigger)","1h de bug bounty por dia",
+        "Revisão de código-fonte semanal","1 write-up ou pesquisa por dia","1 projeto de segurança por mês",
+        "Sem walkthrough primeiro — tente sozinho","Documente o que aprendeu","1 post técnico por semana",
+        "Aplique para 10 vagas por dia"],
+      footerPrinciples:"<strong>Princípios:</strong> lab só em ambiente autorizado · bug bounty só dentro do escopo do programa · honestidade &gt; perfeição.",
+      footerMade:"Feito por um estudante, para estudantes. Bora? ❄",
+      msg100:"<strong>Dia fechado.</strong> Arquive, exporte e descanse — amanhã tem mais arco.",
+      msg70:"<strong>Reta final.</strong> Falta pouco pra fechar o dia de hoje.",
+      msg40:"<strong>Andando.</strong> Consistência é isso: um bloco de cada vez.",
+      msg1:"<strong>Começou.</strong> O primeiro bloco é o mais difícil — já foi.",
+      msg0:"<strong>Bora começar?</strong> Escolha um bloco, ligue o timer e tente sozinho primeiro.",
+      statusMd:"Tracker .md baixado. Publique no seu repo ou post da semana.",
+      statusJson:"Arquivo .json exportado — importe aqui quando voltar pra continuar.",
+      statusCopied:"Resumo do dia copiado — cola no post ou nas notas.",
+      statusCopyFail:"Não consegui copiar — baixe o tracker .md.",
+      statusArchived:function(p){ return "Dia arquivado (" + p + "%). Exporte o .json pra guardar o histórico."; },
+      statusImported:function(d){ return "Tracker importado — bom arco, dia " + d + "."; },
+      statusInvalid:"Esse arquivo não é um tracker válido do Winter Arc.",
+      dayWord:"Dia", phaseDone:"feito", phasePending:"pendente",
+      ringAria:function(p){ return p + "% do dia concluído"; },
+      detailAria:function(t){ return "Detalhe: " + t; },
+      histJobs:"vagas", histNone:"sem tarefas marcadas",
+      mdJobs:"10 vagas aplicadas", mdWalk:"Tentei sozinho antes do walkthrough",
+      mdWriteup:"Write-up do dia", mdTried:"O que tentei primeiro", mdStuck:"Onde travei",
+      mdWorked:"O que funcionou", mdLesson:"Lição reutilizável", mdWeek:"Semana & mês",
+      mdTrackerOf:function(n){ return "Tracker de " + n; },
+      mdDay1:function(d){ return "Dia 1: " + d; },
+      mdFooter:"Honestidade > perfeição. Lab só em ambiente autorizado; bug bounty só dentro do escopo."
+    },
+    en: {
+      docTitle:"Winter Arc — Cybersecurity Tracker",
+      tagline:"Study, labs, bug bounty and job applications — every day.",
+      dayLabel:"of the Winter Arc",
+      navToday:"Today", navWeek:"Week & month", navWriteup:"Daily write-up",
+      navProgress:"Progress", navRules:"The 10 rules", navHistory:"Archived days",
+      nameLabel:"Your name or @", namePh:"e.g. @yourhandle", startLabel:"Day 1 of your arc",
+      principlesSide:"Honesty > perfection. Labs only in authorized environments; bug bounty only in scope.",
+      topTitle:"Daily tracker", copyTop:"Copy summary",
+      lede:"Your winter arc, one day at a time: a minimum of 2h of study, 1 lab, 1h of bug bounty, reading, documentation and 10 job applications — no walkthrough first. Check off the day, export your tracker and come back tomorrow.",
+      phasesTitle:"Today's blocks",
+      statProgress:"Progress", statProgressSub:"of today's arc",
+      statTasks:"Tasks", statTasksSub:"blocks completed",
+      statJobs:"Jobs", statJobsSub:"applications today",
+      statArchived:"Archived", statArchivedSub:"days closed",
+      todayH:"Today", todayBadge:"daily checklist",
+      todaySub:"Check off only what you actually did — and note what it was.",
+      vagasTitle:"Apply to 10 jobs", vagasHint:"Count every application you sent today.",
+      vagasMinus:"Decrease applications", vagasPlus:"Increase applications",
+      vagasShort:"Jobs", walkShort:"No walkthrough",
+      walkTitle:"I tried on my own before the walkthrough",
+      walkHint:"Rule 7: getting stuck is part of it. Walkthrough only after trying.",
+      weekH:"Week & month", weekBadge:"bigger cycle",
+      weekSub:"What closes the loop beyond the daily grind.",
+      writeupH:"Daily write-up", writeupBadge:"document it",
+      writeupSub:"Documenting the mistake is worth as much as the win. Four honest lines already count.",
+      wuTentei:"What I tried first", wuTenteiPh:"Recon, hypothesis, first command…",
+      wuTravei:"Where I got stuck", wuTraveiPh:"The error, the doubt, the dead end…",
+      wuFuncionou:"What worked", wuFuncionouPh:"The technique, the payload, the read that unlocked it…",
+      wuLicao:"Reusable lesson", wuLicaoPh:"Checklist for next time…",
+      actionsH:"Save your progress",
+      actionsSub:"This page does not save by itself: export the file and import it when you come back — your tracker is yours, on any device.",
+      btnArchive:"Archive day and start another", btnCopy:"Copy daily summary",
+      btnMd:"Download tracker (.md)", btnJson:"Export (.json)", btnImport:"Import (.json)",
+      actionsNote:"Tip: keep the <strong>.json</strong> in your Winter Arc repository. The <strong>.md</strong> comes out post/README-ready, good to publish.",
+      historyH:"Archived days", historySub:"From this session and any files you import.",
+      historyEmpty:"No archived days yet. Close today's and it will show up here.",
+      progressH:"Today's progress", pctLabel:"of the day",
+      stDailyLabel:"Daily tasks", stVagasLabel:"Jobs applied",
+      stWeeklyLabel:"Week & month", stArchivedLabel:"Archived days",
+      timerH:"Focus timer", timerBadge:"min. 2h", timerSub:"Blocks of at least 2h — the day's study starts at 2h and can go beyond it.",
+      chipStudy:"Study · min. 2h", chipBounty:"Block · 3h", chipBlock:"Block · 4h",
+      timerStart:"Start", timerPause:"Pause", timerResume:"Resume",
+      timerRestart:"Start again", timerReset:"Reset",
+      timerDone:"Block done. Check off the task and document what you learned.",
+      rulesH:"The 10 rules", rulesSub:"The arc's contract. No inventing experience, certifications or bounties.",
+      rules:["Minimum 2h of study per day","1 lab per day (HTB / TryHackMe / PortSwigger)","1h of bug bounty per day",
+        "Weekly source-code review","1 write-up or research piece per day","1 security project per month",
+        "No walkthrough first — try on your own","Document what you learned","1 technical post per week",
+        "Apply to 10 jobs per day"],
+      footerPrinciples:"<strong>Principles:</strong> labs only in authorized environments · bug bounty only within program scope · honesty &gt; perfection.",
+      footerMade:"Made by a student, for students. Let's go? ❄",
+      msg100:"<strong>Day closed.</strong> Archive it, export it and rest — tomorrow the arc continues.",
+      msg70:"<strong>Final stretch.</strong> Almost there for today.",
+      msg40:"<strong>Moving.</strong> Consistency is this: one block at a time.",
+      msg1:"<strong>Started.</strong> The first block is the hardest — it's done.",
+      msg0:"<strong>Ready to start?</strong> Pick a block, start the timer and try on your own first.",
+      statusMd:"Tracker .md downloaded. Publish it in your repo or weekly post.",
+      statusJson:".json file exported — import it here when you come back to continue.",
+      statusCopied:"Daily summary copied — paste it into your post or notes.",
+      statusCopyFail:"Could not copy — download the tracker .md instead.",
+      statusArchived:function(p){ return "Day archived (" + p + "%). Export the .json to keep your history."; },
+      statusImported:function(d){ return "Tracker imported — good arc, day " + d + "."; },
+      statusInvalid:"That file is not a valid Winter Arc tracker.",
+      dayWord:"Day", phaseDone:"done", phasePending:"pending",
+      ringAria:function(p){ return p + "% of the day completed"; },
+      detailAria:function(t){ return "Detail: " + t; },
+      histJobs:"jobs", histNone:"no tasks checked",
+      mdJobs:"10 jobs applied", mdWalk:"I tried on my own before the walkthrough",
+      mdWriteup:"Daily write-up", mdTried:"What I tried first", mdStuck:"Where I got stuck",
+      mdWorked:"What worked", mdLesson:"Reusable lesson", mdWeek:"Week & month",
+      mdTrackerOf:function(n){ return "Tracker by " + n; },
+      mdDay1:function(d){ return "Day 1: " + d; },
+      mdFooter:"Honesty > perfection. Labs only in authorized environments; bug bounty only in scope."
+    }
+  };
+
+  var DAILY = [
+    {id:"estudo", pt:{title:"Estudo — mínimo de 2h",short:"Estudo",hint:"No mínimo 2h de curso, livro ou documentação — com o timer ao lado.",ph:"O que você estudou? ex.: DESEC — Introdução ao Pentest"},
+                 en:{title:"Study — minimum 2h",short:"Study",hint:"At least 2h of course, book or documentation — timer running beside you.",ph:"What did you study? e.g. PortSwigger Academy — SQL injection"}},
+    {id:"lab", pt:{title:"1 lab do dia",short:"Lab",hint:"HTB, TryHackMe ou PortSwigger. Sem walkthrough primeiro.",ph:"Qual lab? ex.: HTB — Dancing (SMB anônimo)"},
+              en:{title:"1 lab of the day",short:"Lab",hint:"HTB, TryHackMe or PortSwigger. No walkthrough first.",ph:"Which lab? e.g. HTB — Dancing (anonymous SMB)"}},
+    {id:"bounty", pt:{title:"1h de bug bounty",short:"Bounty",hint:"Só dentro do escopo do programa. Recon conta.",ph:"Qual programa/alvo? ex.: recon em subdomínios"},
+                 en:{title:"1h of bug bounty",short:"Bounty",hint:"Only within the program scope. Recon counts.",ph:"Which program/target? e.g. subdomain recon"}},
+    {id:"writeup", pt:{title:"1 write-up lido",short:"Write-up",hint:"Pesquisa ou write-up de outra pessoa, lido de verdade.",ph:"Título ou tema do write-up"},
+                  en:{title:"1 write-up read",short:"Write-up",hint:"Someone else's research or write-up, actually read.",ph:"Write-up title or topic"}},
+    {id:"doc", pt:{title:"Documentei o dia",short:"Doc",hint:"Notas, checklist ou o write-up abaixo preenchido.",ph:"Onde ficou registrado? ex.: repo / notas"},
+              en:{title:"I documented the day",short:"Docs",hint:"Notes, a checklist, or the write-up below filled in.",ph:"Where is it recorded? e.g. repo / notes"}}
+  ];
+  var WEEKLY = [
+    {id:"review", pt:{title:"Code review da semana",hint:"Revisão de código-fonte: um projeto, com calma.",ph:"Qual código você revisou?"},
+                 en:{title:"Weekly code review",hint:"Source-code review: one project, taken slowly.",ph:"Which code did you review?"}},
+    {id:"post", pt:{title:"Post técnico da semana",hint:"Compartilhe o aprendizado — LinkedIn, blog, onde for.",ph:"Tema ou link do post"},
+               en:{title:"Weekly technical post",hint:"Share what you learned — LinkedIn, blog, wherever.",ph:"Post topic or link"}},
+    {id:"projeto", pt:{title:"Projeto de segurança do mês",hint:"Algo seu, construído e mostrado.",ph:"Qual projeto?"},
+                  en:{title:"Monthly security project",hint:"Something of yours, built and shown.",ph:"Which project?"}}
+  ];
+
+  var state = {
+    lang:"pt", name:"", start:"", vagas:0, walk:false,
+    daily:{}, weekly:{},
+    writeup:{tentei:"",travei:"",funcionou:"",licao:""},
+    history:[]
+  };
+  DAILY.concat(WEEKLY).forEach(function(t){
+    var bucket = DAILY.indexOf(t) >= 0 ? state.daily : state.weekly;
+    bucket[t.id] = {done:false, detail:""};
+  });
+
+  function $(id){ return document.getElementById(id); }
+  function T(){ return I18N[state.lang]; }
+  function taskText(t){ return t[state.lang]; }
+  function todayISO(){
+    var d = new Date();
+    return d.getFullYear() + "-" + String(d.getMonth()+1).padStart(2,"0") + "-" + String(d.getDate()).padStart(2,"0");
+  }
+  function fmtDate(iso){
+    if(!iso) return "";
+    var p = iso.split("-");
+    return state.lang === "en" ? p[1] + "/" + p[2] + "/" + p[0] : p[2] + "/" + p[1] + "/" + p[0];
+  }
+  function dayNumber(){
+    if(!state.start) return 1;
+    var a = new Date(state.start + "T00:00:00"), b = new Date(todayISO() + "T00:00:00");
+    var diff = Math.round((b - a) / 86400000) + 1;
+    return diff < 1 ? 1 : diff;
+  }
+  function setStatus(text){
+    $("status").textContent = text;
+    if(text) setTimeout(function(){ if($("status").textContent === text) $("status").textContent = ""; }, 5000);
+  }
+
+  /* ---------- montar tarefas ---------- */
+  var taskEls = {};
+  function buildTasks(list, containerId, bucketName){
+    var box = $(containerId);
+    list.forEach(function(t){
+      var wrap = document.createElement("div");
+      wrap.className = "task"; wrap.id = "task-" + t.id;
+
+      var label = document.createElement("label");
+      label.className = "check"; label.htmlFor = "chk-" + t.id;
+      var chk = document.createElement("input");
+      chk.type = "checkbox"; chk.id = "chk-" + t.id;
+      var span = document.createElement("span");
+      var titleEl = document.createElement("span");
+      var hint = document.createElement("span");
+      hint.className = "hint";
+      span.appendChild(titleEl); span.appendChild(hint);
+      label.appendChild(chk); label.appendChild(span);
+
+      var detail = document.createElement("div");
+      detail.className = "detail";
+      var input = document.createElement("input");
+      input.type = "text"; input.id = "det-" + t.id; input.autocomplete = "off";
+      detail.appendChild(input);
+
+      wrap.appendChild(label); wrap.appendChild(detail);
+      box.appendChild(wrap);
+      taskEls[t.id] = {title:titleEl, hint:hint, input:input};
+
+      chk.addEventListener("change", function(){
+        state[bucketName][t.id].done = chk.checked;
+        wrap.classList.toggle("done", chk.checked);
+        render();
+      });
+      input.addEventListener("input", function(){
+        state[bucketName][t.id].detail = input.value;
+      });
+    });
+  }
+  buildTasks(DAILY, "daily", "daily");
+  buildTasks(WEEKLY, "weekly", "weekly");
+
+  /* ---------- fases (blocos do dia) ---------- */
+  var phaseEls = [];
+  (function buildPhases(){
+    var box = $("phases");
+    var items = DAILY.map(function(t){ return {key:t.id, task:t, target:"task-" + t.id}; });
+    items.push({key:"vagas", target:"task-vagas"});
+    items.push({key:"walk", target:"task-walk"});
+    items.forEach(function(item, idx){
+      var btn = document.createElement("button");
+      btn.type = "button"; btn.className = "phase-item";
+      var num = document.createElement("div");
+      num.className = "phase-num"; num.textContent = String(idx + 1).padStart(2, "0");
+      var name = document.createElement("div");
+      name.className = "phase-name";
+      var status = document.createElement("div");
+      status.className = "phase-status";
+      btn.appendChild(num); btn.appendChild(name); btn.appendChild(status);
+      btn.addEventListener("click", function(){
+        var el = $(item.target);
+        if(el) el.scrollIntoView({behavior:"smooth", block:"center"});
+      });
+      box.appendChild(btn);
+      phaseEls.push({item:item, btn:btn, name:name, status:status});
+    });
+  })();
+  function phaseDone(key){
+    if(key === "vagas") return state.vagas >= 10;
+    if(key === "walk") return state.walk;
+    return state.daily[key].done;
+  }
+
+  /* ---------- vagas ---------- */
+  var pipsBox = $("vagaPips");
+  for(var i=0;i<10;i++){
+    var pip = document.createElement("span");
+    pip.className = "pip"; pipsBox.appendChild(pip);
+  }
+  $("vagaPlus").addEventListener("click", function(){
+    if(state.vagas < 10){ state.vagas++; render(); }
+  });
+  $("vagaMinus").addEventListener("click", function(){
+    if(state.vagas > 0){ state.vagas--; render(); }
+  });
+  $("walk").addEventListener("change", function(e){
+    state.walk = e.target.checked;
+    $("task-walk").classList.toggle("done", state.walk);
+    render();
+  });
+
+  /* ---------- topo ---------- */
+  state.start = todayISO();
+  $("start").value = state.start;
+  $("name").addEventListener("input", function(e){ state.name = e.target.value; });
+  $("start").addEventListener("change", function(e){
+    state.start = e.target.value || todayISO();
+    render();
+  });
+  ["tentei","travei","funcionou","licao"].forEach(function(k){
+    $("wu-" + k).addEventListener("input", function(e){ state.writeup[k] = e.target.value; });
+  });
+
+  /* ---------- idioma ---------- */
+  function applyLang(lang){
+    state.lang = lang === "en" ? "en" : "pt";
+    var t = T();
+    document.documentElement.lang = state.lang === "en" ? "en" : "pt-BR";
+    document.title = t.docTitle;
+    $("langPt").setAttribute("aria-pressed", state.lang === "pt" ? "true" : "false");
+    $("langEn").setAttribute("aria-pressed", state.lang === "en" ? "true" : "false");
+    Array.prototype.forEach.call(document.querySelectorAll("[data-i18n]"), function(el){
+      var v = t[el.getAttribute("data-i18n")];
+      if(typeof v === "string") el.textContent = v;
+    });
+    Array.prototype.forEach.call(document.querySelectorAll("[data-i18n-html]"), function(el){
+      var v = t[el.getAttribute("data-i18n-html")];
+      if(typeof v === "string") el.innerHTML = v;
+    });
+    Array.prototype.forEach.call(document.querySelectorAll("[data-i18n-ph]"), function(el){
+      var v = t[el.getAttribute("data-i18n-ph")];
+      if(typeof v === "string") el.placeholder = v;
+    });
+    DAILY.concat(WEEKLY).forEach(function(task){
+      var els = taskEls[task.id], tx = taskText(task);
+      els.title.textContent = tx.title;
+      els.hint.textContent = tx.hint;
+      els.input.placeholder = tx.ph;
+      els.input.setAttribute("aria-label", t.detailAria(tx.title));
+    });
+    $("vagasTitle").textContent = t.vagasTitle;
+    $("vagasHint").textContent = t.vagasHint;
+    $("vagaMinus").setAttribute("aria-label", t.vagasMinus);
+    $("vagaPlus").setAttribute("aria-label", t.vagasPlus);
+    $("walkTitle").textContent = t.walkTitle;
+    $("walkHint").textContent = t.walkHint;
+    var rules = $("rulesList");
+    rules.innerHTML = "";
+    t.rules.forEach(function(r){
+      var li = document.createElement("li");
+      li.textContent = r;
+      rules.appendChild(li);
+    });
+    $("timerToggle").textContent = t[timer.labelKey];
+    if(timer.doneShown) $("timerStatus").textContent = t.timerDone;
+    render();
+  }
+  $("langPt").addEventListener("click", function(){ applyLang("pt"); });
+  $("langEn").addEventListener("click", function(){ applyLang("en"); });
+
+  /* ---------- render ---------- */
+  function counts(){
+    var d = DAILY.filter(function(t){ return state.daily[t.id].done; }).length;
+    var w = WEEKLY.filter(function(t){ return state.weekly[t.id].done; }).length;
+    var total = DAILY.length + 2;
+    var done = d + (state.vagas >= 10 ? 1 : 0) + (state.walk ? 1 : 0);
+    return {daily:d, weekly:w, done:done, total:total, pct:Math.round(done/total*100)};
+  }
+  function render(){
+    var t = T(), c = counts();
+    $("dayNum").textContent = dayNumber();
+    $("todayLabel").textContent = t.dayWord + " " + dayNumber() + " · " + fmtDate(todayISO());
+    $("pct").textContent = c.pct + "%";
+    $("ringArc").style.strokeDashoffset = String(301.6 * (1 - c.done / c.total));
+    $("ringBox").setAttribute("aria-label", t.ringAria(c.pct));
+    $("stDaily").textContent = c.done + "/" + c.total;
+    $("stVagas").textContent = state.vagas + "/10";
+    $("stWeekly").textContent = c.weekly + "/3";
+    $("stArchived").textContent = state.history.length;
+    $("statPct").textContent = c.pct + "%";
+    $("statTasks").textContent = c.done + "/" + c.total;
+    $("statJobs").textContent = state.vagas + "/10";
+    $("statArchived").textContent = state.history.length;
+    $("progressBadge").textContent = c.pct + "%";
+    $("historyBadge").textContent = state.history.length;
+    $("phasePct").textContent = c.pct + "%";
+    $("phaseBarFill").style.width = c.pct + "%";
+    phaseEls.forEach(function(p){
+      var done = phaseDone(p.item.key);
+      p.btn.classList.toggle("done", done);
+      p.name.textContent = p.item.task ? taskText(p.item.task).short
+        : (p.item.key === "vagas" ? t.vagasShort : t.walkShort);
+      p.status.textContent = done ? t.phaseDone : t.phasePending;
+    });
+    $("vagaCount").textContent = state.vagas + "/10";
+    Array.prototype.forEach.call(pipsBox.children, function(pip, idx){
+      pip.classList.toggle("on", idx < state.vagas);
+    });
+    $("task-vagas").classList.toggle("done", state.vagas >= 10);
+
+    $("msg").innerHTML = c.pct === 100 ? t.msg100
+      : c.pct >= 70 ? t.msg70
+      : c.pct >= 40 ? t.msg40
+      : c.pct > 0 ? t.msg1 : t.msg0;
+    renderHistory();
+  }
+  function titleForKey(key){
+    var t = T();
+    if(key === "vagas") return t.mdJobs;
+    if(key === "walk") return t.walkShort;
+    var found = DAILY.concat(WEEKLY).filter(function(x){ return x.id === key; })[0];
+    return found ? taskText(found).title : key;
+  }
+  function renderHistory(){
+    var t = T(), ul = $("history");
+    ul.innerHTML = "";
+    $("historyEmpty").style.display = state.history.length ? "none" : "";
+    state.history.slice().reverse().forEach(function(h){
+      var li = document.createElement("li");
+      var titles = (h.doneKeys && h.doneKeys.length)
+        ? h.doneKeys.map(titleForKey).join(" · ")
+        : (h.doneTitles && h.doneTitles.length ? h.doneTitles.join(" · ") : t.histNone);
+      var b = document.createElement("b");
+      b.textContent = t.dayWord + " " + h.day + " — " + fmtDate(h.date) + " · " + h.pct + "% · " + t.histJobs + " " + h.vagas + "/10";
+      li.appendChild(b);
+      li.appendChild(document.createElement("br"));
+      li.appendChild(document.createTextNode(titles));
+      ul.appendChild(li);
+    });
+  }
+
+  /* ---------- resumo / exportação ---------- */
+  function taskLine(task, bucket){
+    var s = bucket[task.id];
+    return "- [" + (s.done ? "x" : " ") + "] " + taskText(task).title + (s.detail ? ": " + s.detail : "");
+  }
+  function dayMarkdown(){
+    var t = T(), c = counts(), lines = [];
+    lines.push("## " + t.dayWord + " " + dayNumber() + " — " + fmtDate(todayISO()) + " (" + c.pct + "%)");
+    DAILY.forEach(function(task){ lines.push(taskLine(task, state.daily)); });
+    lines.push("- [" + (state.vagas >= 10 ? "x" : " ") + "] " + t.mdJobs + ": " + state.vagas + "/10");
+    lines.push("- [" + (state.walk ? "x" : " ") + "] " + t.mdWalk);
+    var wu = state.writeup;
+    if(wu.tentei || wu.travei || wu.funcionou || wu.licao){
+      lines.push("", "### " + t.mdWriteup);
+      if(wu.tentei)    lines.push("- **" + t.mdTried + ":** " + wu.tentei);
+      if(wu.travei)    lines.push("- **" + t.mdStuck + ":** " + wu.travei);
+      if(wu.funcionou) lines.push("- **" + t.mdWorked + ":** " + wu.funcionou);
+      if(wu.licao)     lines.push("- **" + t.mdLesson + ":** " + wu.licao);
+    }
+    return lines.join("\n");
+  }
+  function fullMarkdown(){
+    var t = T(), lines = ["# Cybersecurity Winter Arc ❄️", ""];
+    if(state.name) lines.push(t.mdTrackerOf(state.name), "");
+    lines.push(t.mdDay1(fmtDate(state.start)), "");
+    state.history.forEach(function(h){
+      lines.push(h.markdown || ("## " + t.dayWord + " " + h.day + " — " + fmtDate(h.date) + " (" + h.pct + "%)"), "");
+    });
+    lines.push(dayMarkdown(), "", "## " + t.mdWeek);
+    WEEKLY.forEach(function(task){ lines.push(taskLine(task, state.weekly)); });
+    lines.push("", t.mdFooter);
+    return lines.join("\n");
+  }
+  function download(filename, text, type){
+    var blob = new Blob([text], {type:type});
+    var url = URL.createObjectURL(blob);
+    var a = document.createElement("a");
+    a.href = url; a.download = filename;
+    document.body.appendChild(a); a.click(); a.remove();
+    setTimeout(function(){ URL.revokeObjectURL(url); }, 2000);
+  }
+  $("btnMd").addEventListener("click", function(){
+    download("winter-arc-tracker.md", fullMarkdown(), "text/markdown;charset=utf-8");
+    setStatus(T().statusMd);
+  });
+  $("btnJson").addEventListener("click", function(){
+    download("winter-arc.json", JSON.stringify(state, null, 2), "application/json");
+    setStatus(T().statusJson);
+  });
+  function copySummary(){
+    var text = dayMarkdown();
+    function fallback(){
+      var ta = document.createElement("textarea");
+      ta.value = text; ta.style.position = "fixed"; ta.style.opacity = "0";
+      document.body.appendChild(ta); ta.select();
+      try{ document.execCommand("copy"); setStatus(T().statusCopied); }
+      catch(e){ setStatus(T().statusCopyFail); }
+      ta.remove();
+    }
+    if(navigator.clipboard && navigator.clipboard.writeText){
+      navigator.clipboard.writeText(text).then(function(){ setStatus(T().statusCopied); }, fallback);
+    } else fallback();
+  }
+  $("btnCopy").addEventListener("click", copySummary);
+  $("btnCopyTop").addEventListener("click", copySummary);
+
+  /* ---------- arquivar dia ---------- */
+  $("btnArchive").addEventListener("click", function(){
+    var c = counts();
+    var doneKeys = DAILY.filter(function(t){ return state.daily[t.id].done; })
+                        .map(function(t){ return t.id; });
+    if(state.vagas >= 10) doneKeys.push("vagas");
+    if(state.walk) doneKeys.push("walk");
+    state.history.push({
+      day: dayNumber(), date: todayISO(), pct: c.pct,
+      vagas: state.vagas, doneKeys: doneKeys, markdown: dayMarkdown()
+    });
+    DAILY.forEach(function(t){
+      state.daily[t.id] = {done:false, detail:""};
+      $("chk-" + t.id).checked = false;
+      $("det-" + t.id).value = "";
+      $("task-" + t.id).classList.remove("done");
+    });
+    state.vagas = 0; state.walk = false;
+    $("walk").checked = false;
+    $("task-walk").classList.remove("done");
+    state.writeup = {tentei:"",travei:"",funcionou:"",licao:""};
+    ["tentei","travei","funcionou","licao"].forEach(function(k){ $("wu-" + k).value = ""; });
+    render();
+    setStatus(T().statusArchived(c.pct));
+  });
+
+  /* ---------- importar ---------- */
+  $("btnImport").addEventListener("click", function(){ $("fileImport").click(); });
+  $("fileImport").addEventListener("change", function(e){
+    var file = e.target.files && e.target.files[0];
+    if(!file) return;
+    var reader = new FileReader();
+    reader.onload = function(){
+      try{
+        var data = JSON.parse(String(reader.result));
+        if(!data || typeof data !== "object" || !data.daily || !data.weekly) throw new Error("formato");
+        state.name = typeof data.name === "string" ? data.name : "";
+        state.start = typeof data.start === "string" && data.start ? data.start : todayISO();
+        state.vagas = Math.max(0, Math.min(10, parseInt(data.vagas, 10) || 0));
+        state.walk = !!data.walk;
+        DAILY.forEach(function(t){
+          var s = data.daily[t.id] || {};
+          state.daily[t.id] = {done:!!s.done, detail:typeof s.detail === "string" ? s.detail : ""};
+        });
+        WEEKLY.forEach(function(t){
+          var s = data.weekly[t.id] || {};
+          state.weekly[t.id] = {done:!!s.done, detail:typeof s.detail === "string" ? s.detail : ""};
+        });
+        var wu = data.writeup || {};
+        ["tentei","travei","funcionou","licao"].forEach(function(k){
+          state.writeup[k] = typeof wu[k] === "string" ? wu[k] : "";
+          $("wu-" + k).value = state.writeup[k];
+        });
+        state.history = Array.isArray(data.history) ? data.history.filter(function(h){
+          return h && typeof h === "object" && typeof h.date === "string";
+        }) : [];
+        $("name").value = state.name;
+        $("start").value = state.start;
+        DAILY.concat(WEEKLY).forEach(function(t){
+          var bucket = DAILY.indexOf(t) >= 0 ? state.daily : state.weekly;
+          $("chk-" + t.id).checked = bucket[t.id].done;
+          $("det-" + t.id).value = bucket[t.id].detail;
+          $("task-" + t.id).classList.toggle("done", bucket[t.id].done);
+        });
+        $("walk").checked = state.walk;
+        $("task-walk").classList.toggle("done", state.walk);
+        applyLang(data.lang === "en" ? "en" : "pt");
+        setStatus(T().statusImported(dayNumber()));
+      }catch(err){
+        setStatus(T().statusInvalid);
+      }
+      e.target.value = "";
+    };
+    reader.readAsText(file);
+  });
+
+  /* ---------- timer ---------- */
+  var timer = { total:120*60, left:120*60, running:false, handle:null, audio:null,
+                labelKey:"timerStart", doneShown:false };
+  function fmtTimer(s){
+    var h = Math.floor(s/3600), m = Math.floor((s%3600)/60), sec = s%60;
+    var mm = h > 0 ? String(m).padStart(2,"0") : String(m);
+    return (h > 0 ? h + ":" : "") + mm + ":" + String(sec).padStart(2,"0");
+  }
+  function drawTimer(){ $("timerDisplay").textContent = fmtTimer(timer.left); }
+  function beep(){
+    try{
+      timer.audio = timer.audio || new (window.AudioContext || window.webkitAudioContext)();
+      if(timer.audio.state === "suspended") timer.audio.resume();
+      [0, 0.35, 0.7].forEach(function(offset){
+        var osc = timer.audio.createOscillator(), gain = timer.audio.createGain();
+        osc.frequency.value = 880; osc.type = "sine";
+        gain.gain.setValueAtTime(0.18, timer.audio.currentTime + offset);
+        gain.gain.exponentialRampToValueAtTime(0.001, timer.audio.currentTime + offset + 0.3);
+        osc.connect(gain); gain.connect(timer.audio.destination);
+        osc.start(timer.audio.currentTime + offset);
+        osc.stop(timer.audio.currentTime + offset + 0.32);
+      });
+    }catch(e){ /* sem áudio, o aviso na tela basta */ }
+  }
+  function stopTimer(labelKey){
+    timer.running = false;
+    if(timer.handle) clearInterval(timer.handle);
+    timer.handle = null;
+    timer.labelKey = labelKey || "timerStart";
+    $("timerToggle").textContent = T()[timer.labelKey];
+  }
+  Array.prototype.forEach.call(document.querySelectorAll(".chip"), function(chip){
+    chip.addEventListener("click", function(){
+      Array.prototype.forEach.call(document.querySelectorAll(".chip"), function(c){
+        c.setAttribute("aria-pressed", c === chip ? "true" : "false");
+      });
+      stopTimer();
+      timer.total = Math.max(120, parseInt(chip.getAttribute("data-min"), 10) || 120) * 60; // mínimo de 2h
+      timer.left = timer.total;
+      timer.doneShown = false;
+      $("timerStatus").textContent = "";
+      drawTimer();
+    });
+  });
+  $("timerToggle").addEventListener("click", function(){
+    if(timer.running){ stopTimer("timerResume"); return; }
+    if(timer.left <= 0) timer.left = timer.total;
+    try{
+      timer.audio = timer.audio || new (window.AudioContext || window.webkitAudioContext)();
+      if(timer.audio.state === "suspended") timer.audio.resume();
+    }catch(e){}
+    timer.running = true;
+    timer.doneShown = false;
+    timer.labelKey = "timerPause";
+    $("timerToggle").textContent = T().timerPause;
+    $("timerStatus").textContent = "";
+    timer.handle = setInterval(function(){
+      timer.left--;
+      if(timer.left <= 0){
+        timer.left = 0; drawTimer(); stopTimer("timerRestart");
+        timer.doneShown = true;
+        $("timerStatus").textContent = T().timerDone;
+        beep();
+        return;
+      }
+      drawTimer();
+    }, 1000);
+  });
+  $("timerReset").addEventListener("click", function(){
+    stopTimer(); timer.left = timer.total; timer.doneShown = false;
+    $("timerStatus").textContent = ""; drawTimer();
+  });
+
+  drawTimer();
+  applyLang("pt");
+})();
+</script>
+</body>
+</html>
