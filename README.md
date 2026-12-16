@@ -13,16 +13,16 @@
 
 | # | 🇧🇷 Português | 🇺🇸 English |
 |---|---------------|------------|
-| 1 | Estude cibersegurança todos os dias, sem exceção — nem que seja por 30 minutos. | Study cybersecurity every day, no exceptions — even if only for 30 minutes. |
-| 2 | Pratique em laboratórios (CTFs, TryHackMe, HackTheBox) pelo menos 3x por semana. | Practice in labs (CTFs, TryHackMe, HackTheBox) at least 3x per week. |
-| 3 | Documente tudo o que aprender neste repositório. | Document everything you learn in this repository. |
-| 4 | Sem distrações durante o estudo: celular longe e foco total. | No distractions while studying: phone away, full focus. |
-| 5 | Acorde cedo e mantenha uma rotina de sono consistente. | Wake up early and keep a consistent sleep routine. |
-| 6 | Exercite-se todos os dias — corpo forte, mente forte. | Exercise every day — strong body, strong mind. |
-| 7 | Estude inglês diariamente; a documentação é sua aliada. | Study English daily; documentation is your ally. |
-| 8 | Revise o conteúdo da semana todo domingo. | Review the week's content every Sunday. |
-| 9 | Sem desculpas: dias ruins contam, mas desistir não é opção. | No excuses: bad days count, but quitting is not an option. |
-| 10 | Compartilhe o progresso e ajude a comunidade quando puder. | Share your progress and help the community when you can. |
+| 1 | Estudar no mínimo 2 horas por dia. | Study at least 2 hours daily. |
+| 2 | Fazer um lab todos os dias. | Do a lab every day. |
+| 3 | Bug bounty: 1 hora por dia. | Bug bounty: 1 hour daily. |
+| 4 | Revisão de código semanal. | Weekly code review. |
+| 5 | Write-up diário. | Daily write-up. |
+| 6 | Projeto de segurança mensal. | Monthly security project. |
+| 7 | Sem walkthrough primeiro: tentar resolver sozinho antes de ver a solução. | No walkthrough first: try to solve it yourself before looking at the solution. |
+| 8 | Documentar o aprendizado. | Document your learning. |
+| 9 | Post técnico semanal. | Weekly technical post. |
+| 10 | Candidatar-se a 10 vagas por dia. | Apply to 10 jobs daily. |
 
 ---
 
@@ -31,46 +31,54 @@
 > **PT:** Marque cada dia concluído. Meta: não quebrar a sequência.
 > **EN:** Check off each completed day. Goal: don't break the streak.
 
-| Dia / Day | Estudo / Study | Lab | Inglês / English | Exercício / Exercise | Notas / Notes |
-|-----------|:--------------:|:---:|:----------------:|:--------------------:|---------------|
-| 1 | ☐ | ☐ | ☐ | ☐ | |
-| 2 | ☐ | ☐ | ☐ | ☐ | |
-| 3 | ☐ | ☐ | ☐ | ☐ | |
-| 4 | ☐ | ☐ | ☐ | ☐ | |
-| 5 | ☐ | ☐ | ☐ | ☐ | |
-| 6 | ☐ | ☐ | ☐ | ☐ | |
-| 7 | ☐ | ☐ | ☐ | ☐ | |
-| 8 | ☐ | ☐ | ☐ | ☐ | |
-| 9 | ☐ | ☐ | ☐ | ☐ | |
-| 10 | ☐ | ☐ | ☐ | ☐ | |
-| 11 | ☐ | ☐ | ☐ | ☐ | |
-| 12 | ☐ | ☐ | ☐ | ☐ | |
-| 13 | ☐ | ☐ | ☐ | ☐ | |
-| 14 | ☐ | ☐ | ☐ | ☐ | |
-| 15 | ☐ | ☐ | ☐ | ☐ | |
-| 16 | ☐ | ☐ | ☐ | ☐ | |
-| 17 | ☐ | ☐ | ☐ | ☐ | |
-| 18 | ☐ | ☐ | ☐ | ☐ | |
-| 19 | ☐ | ☐ | ☐ | ☐ | |
-| 20 | ☐ | ☐ | ☐ | ☐ | |
-| 21 | ☐ | ☐ | ☐ | ☐ | |
-| 22 | ☐ | ☐ | ☐ | ☐ | |
-| 23 | ☐ | ☐ | ☐ | ☐ | |
-| 24 | ☐ | ☐ | ☐ | ☐ | |
-| 25 | ☐ | ☐ | ☐ | ☐ | |
-| 26 | ☐ | ☐ | ☐ | ☐ | |
-| 27 | ☐ | ☐ | ☐ | ☐ | |
-| 28 | ☐ | ☐ | ☐ | ☐ | |
-| 29 | ☐ | ☐ | ☐ | ☐ | |
-| 30 | ☐ | ☐ | ☐ | ☐ | |
+| Dia / Day | Estudo 2h / Study 2h | Lab | Bug Bounty 1h | Write-up | 10 Vagas / 10 Jobs | Notas / Notes |
+|-----------|:--------------------:|:---:|:-------------:|:--------:|:------------------:|---------------|
+| 1 | ☐ | ☐ | ☐ | ☐ | ☐ | |
+| 2 | ☐ | ☐ | ☐ | ☐ | ☐ | |
+| 3 | ☐ | ☐ | ☐ | ☐ | ☐ | |
+| 4 | ☐ | ☐ | ☐ | ☐ | ☐ | |
+| 5 | ☐ | ☐ | ☐ | ☐ | ☐ | |
+| 6 | ☐ | ☐ | ☐ | ☐ | ☐ | |
+| 7 | ☐ | ☐ | ☐ | ☐ | ☐ | |
+| 8 | ☐ | ☐ | ☐ | ☐ | ☐ | |
+| 9 | ☐ | ☐ | ☐ | ☐ | ☐ | |
+| 10 | ☐ | ☐ | ☐ | ☐ | ☐ | |
+| 11 | ☐ | ☐ | ☐ | ☐ | ☐ | |
+| 12 | ☐ | ☐ | ☐ | ☐ | ☐ | |
+| 13 | ☐ | ☐ | ☐ | ☐ | ☐ | |
+| 14 | ☐ | ☐ | ☐ | ☐ | ☐ | |
+| 15 | ☐ | ☐ | ☐ | ☐ | ☐ | |
+| 16 | ☐ | ☐ | ☐ | ☐ | ☐ | |
+| 17 | ☐ | ☐ | ☐ | ☐ | ☐ | |
+| 18 | ☐ | ☐ | ☐ | ☐ | ☐ | |
+| 19 | ☐ | ☐ | ☐ | ☐ | ☐ | |
+| 20 | ☐ | ☐ | ☐ | ☐ | ☐ | |
+| 21 | ☐ | ☐ | ☐ | ☐ | ☐ | |
+| 22 | ☐ | ☐ | ☐ | ☐ | ☐ | |
+| 23 | ☐ | ☐ | ☐ | ☐ | ☐ | |
+| 24 | ☐ | ☐ | ☐ | ☐ | ☐ | |
+| 25 | ☐ | ☐ | ☐ | ☐ | ☐ | |
+| 26 | ☐ | ☐ | ☐ | ☐ | ☐ | |
+| 27 | ☐ | ☐ | ☐ | ☐ | ☐ | |
+| 28 | ☐ | ☐ | ☐ | ☐ | ☐ | |
+| 29 | ☐ | ☐ | ☐ | ☐ | ☐ | |
+| 30 | ☐ | ☐ | ☐ | ☐ | ☐ | |
+
+### Semanal / Weekly
+
+- [ ] **PT:** Revisão de código da semana / **EN:** Weekly code review
+- [ ] **PT:** Post técnico da semana / **EN:** Weekly technical post
+
+### Mensal / Monthly
+
+- [ ] **PT:** Projeto de segurança do mês / **EN:** Monthly security project
 
 ---
 
 ## 🎯 Metas / Goals
 
 - [ ] **PT:** Completar 30 dias de sequência / **EN:** Complete a 30-day streak
-- [ ] **PT:** Resolver 20 desafios de CTF/lab / **EN:** Solve 20 CTF/lab challenges
-- [ ] **PT:** Publicar notas de estudo toda semana / **EN:** Publish study notes every week
+- [ ] **PT:** Documentar o aprendizado todos os dias / **EN:** Document your learning every day
 - [ ] **PT:** Revisar e atualizar este tracker diariamente / **EN:** Review and update this tracker daily
 
 ---
