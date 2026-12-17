@@ -144,6 +144,11 @@ button{cursor:pointer}
 .statlist b{font-family:var(--mono);color:var(--text)}
 .msg{margin-top:14px;font-size:13.5px;line-height:1.55;color:var(--text2)}
 .msg strong{color:var(--text)}
+.savebar{display:flex;flex-wrap:wrap;gap:6px 12px;align-items:center;margin:-6px 0 18px;padding:10px 14px;border:1px solid var(--border);border-radius:10px;background:var(--bg2);font-size:13px}
+.savebar strong{color:#34d399}
+.savebar[data-status="saving"] strong{color:#60a5fa}
+.savebar[data-status="blocked"] strong,.savebar[data-status="corrupt"] strong,.savebar[data-status="error"] strong{color:#f87171}
+.savebar span{color:var(--text2)}
 .timer-display{font-family:var(--mono);font-size:42px;font-weight:700;text-align:center;letter-spacing:.04em;margin:4px 0 12px}
 .presets{display:flex;gap:6px;justify-content:center;flex-wrap:wrap;margin-bottom:12px}
 .chip{border:1px solid var(--border2);background:var(--bg3);border-radius:20px;padding:7px 14px;
@@ -255,6 +260,9 @@ footer strong{color:var(--text2)}
 
     <div class="content">
       <p class="lede" data-i18n="lede"></p>
+      <div class="savebar" id="saveBar" data-status="saved" role="status" aria-live="polite">
+        <strong id="saveStatus"></strong><span data-i18n="saveNote"></span>
+      </div>
 
       <div class="phases-wrap">
         <div class="phases-header">
@@ -375,6 +383,7 @@ footer strong{color:var(--text2)}
                 <button type="button" class="btn btn-ghost" id="btnMd" data-i18n="btnMd"></button>
                 <button type="button" class="btn btn-ghost" id="btnJson" data-i18n="btnJson"></button>
                 <button type="button" class="btn btn-ghost" id="btnImport" data-i18n="btnImport"></button>
+                <button type="button" class="btn btn-ghost" id="btnReset" data-i18n="btnReset"></button>
                 <input type="file" id="fileImport" accept="application/json,.json" hidden>
               </div>
               <p class="status" id="status" role="status" aria-live="polite"></p>
@@ -478,7 +487,7 @@ footer strong{color:var(--text2)}
       nameLabel:"Seu nome ou @", namePh:"ex.: @seuuser", startLabel:"Dia 1 do seu arco",
       principlesSide:"Honestidade > perfeição. Lab só em ambiente autorizado; bug bounty só dentro do escopo.",
       topTitle:"Tracker do dia", copyTop:"Copiar resumo",
-      lede:"Seu arco de inverno, um dia de cada vez: no mínimo 2h de estudo, 1 lab, 1h de bug bounty, leitura, documentação e 10 candidaturas — sem walkthrough primeiro. Marque o dia, exporte seu tracker e volte amanhã.",
+      lede:"Seu arco de inverno, um dia de cada vez: no mínimo 2h de estudo, 1 lab, 1h de bug bounty, leitura, documentação e 10 candidaturas — sem walkthrough primeiro. Baixe este HTML, preencha na sua máquina e volte amanhã: tudo fica salvo localmente.",
       phasesTitle:"Blocos do dia",
       statProgress:"Progresso", statProgressSub:"do dia de hoje",
       statTasks:"Tarefas", statTasksSub:"blocos concluídos",
@@ -500,11 +509,11 @@ footer strong{color:var(--text2)}
       wuFuncionou:"O que funcionou", wuFuncionouPh:"A técnica, o payload, a leitura que destravou…",
       wuLicao:"Lição reutilizável", wuLicaoPh:"Checklist pra próxima vez…",
       actionsH:"Guardar seu progresso",
-      actionsSub:"Esta página não salva sozinha: exporte o arquivo e importe quando voltar — seu tracker é seu, em qualquer aparelho.",
+      actionsSub:"Salvamento automático local: tudo o que você preenche fica salvo neste navegador. Exporte o .json como backup ou para levar para outro aparelho.",
       btnArchive:"Arquivar dia e começar outro", btnCopy:"Copiar resumo do dia",
-      btnMd:"Baixar tracker (.md)", btnJson:"Exportar (.json)", btnImport:"Importar (.json)",
+      btnMd:"Baixar tracker (.md)", btnJson:"Exportar backup (.json)", btnImport:"Importar backup (.json)", btnReset:"Resetar dados locais",
       actionsNote:"Dica: guarde o <strong>.json</strong> no seu repositório do Winter Arc. O <strong>.md</strong> já sai no formato de post/README, pronto pra publicar.",
-      historyH:"Dias arquivados", historySub:"Nesta sessão e nos arquivos que você importar.",
+      historyH:"Dias arquivados", historySub:"Salvos localmente neste navegador e nos backups que você importar.",
       historyEmpty:"Nenhum dia arquivado ainda. Feche o de hoje e ele aparece aqui.",
       progressH:"Progresso de hoje", pctLabel:"do dia",
       stDailyLabel:"Tarefas do dia", stVagasLabel:"Vagas aplicadas",
@@ -521,18 +530,25 @@ footer strong{color:var(--text2)}
         "Aplique para 10 vagas por dia"],
       footerPrinciples:"<strong>Princípios:</strong> lab só em ambiente autorizado · bug bounty só dentro do escopo do programa · honestidade &gt; perfeição.",
       footerMade:"Feito por um estudante, para estudantes. Bora? ❄",
-      msg100:"<strong>Dia fechado.</strong> Arquive, exporte e descanse — amanhã tem mais arco.",
+      msg100:"<strong>Dia fechado.</strong> Arquive e descanse — amanhã tem mais arco.",
       msg70:"<strong>Reta final.</strong> Falta pouco pra fechar o dia de hoje.",
       msg40:"<strong>Andando.</strong> Consistência é isso: um bloco de cada vez.",
       msg1:"<strong>Começou.</strong> O primeiro bloco é o mais difícil — já foi.",
       msg0:"<strong>Bora começar?</strong> Escolha um bloco, ligue o timer e tente sozinho primeiro.",
       statusMd:"Tracker .md baixado. Publique no seu repo ou post da semana.",
-      statusJson:"Arquivo .json exportado — importe aqui quando voltar pra continuar.",
+      statusJson:"Backup .json exportado — guarde para restaurar ou trocar de aparelho.",
       statusCopied:"Resumo do dia copiado — cola no post ou nas notas.",
       statusCopyFail:"Não consegui copiar — baixe o tracker .md.",
-      statusArchived:function(p){ return "Dia arquivado (" + p + "%). Exporte o .json pra guardar o histórico."; },
+      statusArchived:function(p){ return "Dia arquivado (" + p + "%) e salvo localmente."; },
       statusImported:function(d){ return "Tracker importado — bom arco, dia " + d + "."; },
       statusInvalid:"Esse arquivo não é um tracker válido do Winter Arc.",
+      saveNote:"Sem servidor: limpar os dados do navegador ou trocar de aparelho não transfere o progresso — use o backup .json.",
+      savedLocally:"Salvo localmente neste navegador", savingLocally:"Salvando localmente…",
+      storageBlocked:"Salvamento local bloqueado — exporte o backup .json",
+      storageCorrupt:"Dados locais corrompidos — importe um backup .json",
+      storageError:"Não consegui salvar localmente — exporte o backup .json",
+      resetConfirm:"Resetar todos os dados locais do Winter Arc? Exporte um backup .json antes, se quiser guardar.",
+      statusReset:"Dados locais resetados.",
       dayWord:"Dia", phaseDone:"feito", phasePending:"pendente",
       ringAria:function(p){ return p + "% do dia concluído"; },
       detailAria:function(t){ return "Detalhe: " + t; },
@@ -553,7 +569,7 @@ footer strong{color:var(--text2)}
       nameLabel:"Your name or @", namePh:"e.g. @yourhandle", startLabel:"Day 1 of your arc",
       principlesSide:"Honesty > perfection. Labs only in authorized environments; bug bounty only in scope.",
       topTitle:"Daily tracker", copyTop:"Copy summary",
-      lede:"Your winter arc, one day at a time: a minimum of 2h of study, 1 lab, 1h of bug bounty, reading, documentation and 10 job applications — no walkthrough first. Check off the day, export your tracker and come back tomorrow.",
+      lede:"Your winter arc, one day at a time: a minimum of 2h of study, 1 lab, 1h of bug bounty, reading, documentation and 10 job applications — no walkthrough first. Download this HTML, fill it in on your machine and come back tomorrow: everything stays saved locally.",
       phasesTitle:"Today's blocks",
       statProgress:"Progress", statProgressSub:"of today's arc",
       statTasks:"Tasks", statTasksSub:"blocks completed",
@@ -575,11 +591,11 @@ footer strong{color:var(--text2)}
       wuFuncionou:"What worked", wuFuncionouPh:"The technique, the payload, the read that unlocked it…",
       wuLicao:"Reusable lesson", wuLicaoPh:"Checklist for next time…",
       actionsH:"Save your progress",
-      actionsSub:"This page does not save by itself: export the file and import it when you come back — your tracker is yours, on any device.",
+      actionsSub:"Automatic local saving: everything you fill in stays saved in this browser. Export the .json as a backup or to move to another device.",
       btnArchive:"Archive day and start another", btnCopy:"Copy daily summary",
-      btnMd:"Download tracker (.md)", btnJson:"Export (.json)", btnImport:"Import (.json)",
+      btnMd:"Download tracker (.md)", btnJson:"Export backup (.json)", btnImport:"Import backup (.json)", btnReset:"Reset local data",
       actionsNote:"Tip: keep the <strong>.json</strong> in your Winter Arc repository. The <strong>.md</strong> comes out post/README-ready, good to publish.",
-      historyH:"Archived days", historySub:"From this session and any files you import.",
+      historyH:"Archived days", historySub:"Saved locally in this browser and in any backups you import.",
       historyEmpty:"No archived days yet. Close today's and it will show up here.",
       progressH:"Today's progress", pctLabel:"of the day",
       stDailyLabel:"Daily tasks", stVagasLabel:"Jobs applied",
@@ -596,18 +612,25 @@ footer strong{color:var(--text2)}
         "Apply to 10 jobs per day"],
       footerPrinciples:"<strong>Principles:</strong> labs only in authorized environments · bug bounty only within program scope · honesty &gt; perfection.",
       footerMade:"Made by a student, for students. Let's go? ❄",
-      msg100:"<strong>Day closed.</strong> Archive it, export it and rest — tomorrow the arc continues.",
+      msg100:"<strong>Day closed.</strong> Archive it and rest — tomorrow the arc continues.",
       msg70:"<strong>Final stretch.</strong> Almost there for today.",
       msg40:"<strong>Moving.</strong> Consistency is this: one block at a time.",
       msg1:"<strong>Started.</strong> The first block is the hardest — it's done.",
       msg0:"<strong>Ready to start?</strong> Pick a block, start the timer and try on your own first.",
       statusMd:"Tracker .md downloaded. Publish it in your repo or weekly post.",
-      statusJson:".json file exported — import it here when you come back to continue.",
+      statusJson:"Backup .json exported — keep it to restore or switch devices.",
       statusCopied:"Daily summary copied — paste it into your post or notes.",
       statusCopyFail:"Could not copy — download the tracker .md instead.",
-      statusArchived:function(p){ return "Day archived (" + p + "%). Export the .json to keep your history."; },
+      statusArchived:function(p){ return "Day archived (" + p + "%) and saved locally."; },
       statusImported:function(d){ return "Tracker imported — good arc, day " + d + "."; },
       statusInvalid:"That file is not a valid Winter Arc tracker.",
+      saveNote:"No server: clearing browser data or switching devices does not transfer progress — use the .json backup.",
+      savedLocally:"Saved locally in this browser", savingLocally:"Saving locally…",
+      storageBlocked:"Local saving blocked — export the .json backup",
+      storageCorrupt:"Local data is corrupted — import a .json backup",
+      storageError:"Could not save locally — export the .json backup",
+      resetConfirm:"Reset all local Winter Arc data? Export a .json backup first if you want to keep it.",
+      statusReset:"Local data reset.",
       dayWord:"Day", phaseDone:"done", phasePending:"pending",
       ringAria:function(p){ return p + "% of the day completed"; },
       detailAria:function(t){ return "Detail: " + t; },
@@ -643,10 +666,12 @@ footer strong{color:var(--text2)}
   ];
 
   var state = {
+    schemaVersion:1,
     lang:"pt", name:"", start:"", vagas:0, walk:false,
     daily:{}, weekly:{},
     writeup:{tentei:"",travei:"",funcionou:"",licao:""},
-    history:[]
+    history:[],
+    timer:{total:120*60,left:120*60}
   };
   DAILY.concat(WEEKLY).forEach(function(t){
     var bucket = DAILY.indexOf(t) >= 0 ? state.daily : state.weekly;
@@ -675,6 +700,138 @@ footer strong{color:var(--text2)}
     $("status").textContent = text;
     if(text) setTimeout(function(){ if($("status").textContent === text) $("status").textContent = ""; }, 5000);
   }
+
+  /* ---------- salvamento local (localStorage) ---------- */
+  var STORAGE_KEY = "winterArc:v1";
+  var storageAvailable = false;
+  var storageProblem = "";
+  var saveHandle = null;
+  try{
+    var probeKey = "__winter_arc_probe__";
+    window.localStorage.setItem(probeKey, "1");
+    window.localStorage.removeItem(probeKey);
+    storageAvailable = true;
+  }catch(e){
+    storageAvailable = false;
+    storageProblem = "blocked";
+  }
+  function updateSaveStatus(status){
+    var bar = $("saveBar"), label = $("saveStatus");
+    if(!bar || !label) return;
+    var t = T();
+    bar.setAttribute("data-status", status);
+    label.textContent = status === "saving" ? t.savingLocally
+      : status === "blocked" ? t.storageBlocked
+      : status === "corrupt" ? t.storageCorrupt
+      : status === "error" ? t.storageError
+      : t.savedLocally;
+  }
+  function normalizeState(data){
+    if(data && typeof data === "object" && data.data && typeof data.data === "object") data = data.data;
+    if(!data || typeof data !== "object" || !data.daily || !data.weekly) return null;
+    var clean = {
+      schemaVersion:1,
+      lang:data.lang === "en" ? "en" : "pt",
+      name:typeof data.name === "string" ? data.name : "",
+      start:typeof data.start === "string" && /^\d{4}-\d{2}-\d{2}$/.test(data.start) ? data.start : todayISO(),
+      vagas:Math.max(0, Math.min(10, parseInt(data.vagas, 10) || 0)),
+      walk:!!data.walk,
+      daily:{}, weekly:{},
+      writeup:{tentei:"",travei:"",funcionou:"",licao:""},
+      history:[],
+      timer:{total:120*60,left:120*60}
+    };
+    DAILY.forEach(function(t){
+      var item = data.daily[t.id] || {};
+      clean.daily[t.id] = {done:!!item.done, detail:typeof item.detail === "string" ? item.detail : ""};
+    });
+    WEEKLY.forEach(function(t){
+      var item = data.weekly[t.id] || {};
+      clean.weekly[t.id] = {done:!!item.done, detail:typeof item.detail === "string" ? item.detail : ""};
+    });
+    var wu = data.writeup || {};
+    ["tentei","travei","funcionou","licao"].forEach(function(k){
+      clean.writeup[k] = typeof wu[k] === "string" ? wu[k] : "";
+    });
+    clean.history = Array.isArray(data.history) ? data.history.filter(function(h){
+      return h && typeof h === "object" && typeof h.date === "string";
+    }).map(function(h){
+      return {
+        day:Math.max(1, parseInt(h.day, 10) || 1),
+        date:h.date,
+        pct:Math.max(0, Math.min(100, parseInt(h.pct, 10) || 0)),
+        vagas:Math.max(0, Math.min(10, parseInt(h.vagas, 10) || 0)),
+        doneKeys:Array.isArray(h.doneKeys) ? h.doneKeys.filter(function(k){ return typeof k === "string"; }) : [],
+        doneTitles:Array.isArray(h.doneTitles) ? h.doneTitles.filter(function(k){ return typeof k === "string"; }) : [],
+        markdown:typeof h.markdown === "string" ? h.markdown : ""
+      };
+    }) : [];
+    var savedTimer = data.timer || {};
+    var total = parseInt(savedTimer.total, 10) || 120*60;
+    if([120*60,180*60,240*60].indexOf(total) < 0) total = 120*60;
+    clean.timer.total = total;
+    clean.timer.left = Math.max(0, Math.min(total, parseInt(savedTimer.left, 10) || total));
+    return clean;
+  }
+  function saveStateNow(){
+    if(saveHandle){ clearTimeout(saveHandle); saveHandle = null; }
+    if(!storageAvailable){ updateSaveStatus("blocked"); return false; }
+    try{
+      window.localStorage.setItem(STORAGE_KEY, JSON.stringify({
+        schemaVersion:1,
+        savedAt:new Date().toISOString(),
+        data:state
+      }));
+      storageProblem = "";
+      updateSaveStatus("saved");
+      return true;
+    }catch(e){
+      storageProblem = "error";
+      updateSaveStatus("error");
+      return false;
+    }
+  }
+  function scheduleSave(){
+    if(!storageAvailable){ updateSaveStatus("blocked"); return; }
+    updateSaveStatus("saving");
+    if(saveHandle) clearTimeout(saveHandle);
+    saveHandle = setTimeout(saveStateNow, 250);
+  }
+  function loadSavedState(){
+    if(!storageAvailable) return false;
+    var raw = null;
+    try{ raw = window.localStorage.getItem(STORAGE_KEY); }
+    catch(e){ storageAvailable = false; storageProblem = "blocked"; return false; }
+    if(!raw) return false;
+    try{
+      var clean = normalizeState(JSON.parse(raw));
+      if(!clean) throw new Error("formato");
+      state = clean;
+      return true;
+    }catch(e){
+      storageProblem = "corrupt";
+      return false;
+    }
+  }
+  function syncStateToDom(){
+    $("name").value = state.name;
+    $("start").value = state.start;
+    DAILY.concat(WEEKLY).forEach(function(t){
+      var bucket = DAILY.indexOf(t) >= 0 ? state.daily : state.weekly;
+      $("chk-" + t.id).checked = bucket[t.id].done;
+      $("det-" + t.id).value = bucket[t.id].detail;
+      $("task-" + t.id).classList.toggle("done", bucket[t.id].done);
+    });
+    $("walk").checked = state.walk;
+    $("task-walk").classList.toggle("done", state.walk);
+    ["tentei","travei","funcionou","licao"].forEach(function(k){
+      $("wu-" + k).value = state.writeup[k];
+    });
+  }
+  window.addEventListener("pagehide", function(){ if(saveHandle) saveStateNow(); });
+  document.addEventListener("visibilitychange", function(){
+    if(document.visibilityState === "hidden" && saveHandle) saveStateNow();
+  });
 
   /* ---------- montar tarefas ---------- */
   var taskEls = {};
@@ -709,9 +866,11 @@ footer strong{color:var(--text2)}
         state[bucketName][t.id].done = chk.checked;
         wrap.classList.toggle("done", chk.checked);
         render();
+        saveStateNow();
       });
       input.addEventListener("input", function(){
         state[bucketName][t.id].detail = input.value;
+        scheduleSave();
       });
     });
   }
@@ -756,27 +915,35 @@ footer strong{color:var(--text2)}
     pip.className = "pip"; pipsBox.appendChild(pip);
   }
   $("vagaPlus").addEventListener("click", function(){
-    if(state.vagas < 10){ state.vagas++; render(); }
+    if(state.vagas < 10){ state.vagas++; render(); saveStateNow(); }
   });
   $("vagaMinus").addEventListener("click", function(){
-    if(state.vagas > 0){ state.vagas--; render(); }
+    if(state.vagas > 0){ state.vagas--; render(); saveStateNow(); }
   });
   $("walk").addEventListener("change", function(e){
     state.walk = e.target.checked;
     $("task-walk").classList.toggle("done", state.walk);
     render();
+    saveStateNow();
   });
 
   /* ---------- topo ---------- */
   state.start = todayISO();
   $("start").value = state.start;
-  $("name").addEventListener("input", function(e){ state.name = e.target.value; });
+  $("name").addEventListener("input", function(e){
+    state.name = e.target.value;
+    scheduleSave();
+  });
   $("start").addEventListener("change", function(e){
     state.start = e.target.value || todayISO();
     render();
+    saveStateNow();
   });
   ["tentei","travei","funcionou","licao"].forEach(function(k){
-    $("wu-" + k).addEventListener("input", function(e){ state.writeup[k] = e.target.value; });
+    $("wu-" + k).addEventListener("input", function(e){
+      state.writeup[k] = e.target.value;
+      scheduleSave();
+    });
   });
 
   /* ---------- idioma ---------- */
@@ -821,10 +988,11 @@ footer strong{color:var(--text2)}
     });
     $("timerToggle").textContent = t[timer.labelKey];
     if(timer.doneShown) $("timerStatus").textContent = t.timerDone;
+    updateSaveStatus(storageProblem || "saved");
     render();
   }
-  $("langPt").addEventListener("click", function(){ applyLang("pt"); });
-  $("langEn").addEventListener("click", function(){ applyLang("en"); });
+  $("langPt").addEventListener("click", function(){ applyLang("pt"); saveStateNow(); });
+  $("langEn").addEventListener("click", function(){ applyLang("en"); saveStateNow(); });
 
   /* ---------- render ---------- */
   function counts(){
@@ -986,6 +1154,7 @@ footer strong{color:var(--text2)}
     state.writeup = {tentei:"",travei:"",funcionou:"",licao:""};
     ["tentei","travei","funcionou","licao"].forEach(function(k){ $("wu-" + k).value = ""; });
     render();
+    saveStateNow();
     setStatus(T().statusArchived(c.pct));
   });
 
@@ -997,39 +1166,13 @@ footer strong{color:var(--text2)}
     var reader = new FileReader();
     reader.onload = function(){
       try{
-        var data = JSON.parse(String(reader.result));
-        if(!data || typeof data !== "object" || !data.daily || !data.weekly) throw new Error("formato");
-        state.name = typeof data.name === "string" ? data.name : "";
-        state.start = typeof data.start === "string" && data.start ? data.start : todayISO();
-        state.vagas = Math.max(0, Math.min(10, parseInt(data.vagas, 10) || 0));
-        state.walk = !!data.walk;
-        DAILY.forEach(function(t){
-          var s = data.daily[t.id] || {};
-          state.daily[t.id] = {done:!!s.done, detail:typeof s.detail === "string" ? s.detail : ""};
-        });
-        WEEKLY.forEach(function(t){
-          var s = data.weekly[t.id] || {};
-          state.weekly[t.id] = {done:!!s.done, detail:typeof s.detail === "string" ? s.detail : ""};
-        });
-        var wu = data.writeup || {};
-        ["tentei","travei","funcionou","licao"].forEach(function(k){
-          state.writeup[k] = typeof wu[k] === "string" ? wu[k] : "";
-          $("wu-" + k).value = state.writeup[k];
-        });
-        state.history = Array.isArray(data.history) ? data.history.filter(function(h){
-          return h && typeof h === "object" && typeof h.date === "string";
-        }) : [];
-        $("name").value = state.name;
-        $("start").value = state.start;
-        DAILY.concat(WEEKLY).forEach(function(t){
-          var bucket = DAILY.indexOf(t) >= 0 ? state.daily : state.weekly;
-          $("chk-" + t.id).checked = bucket[t.id].done;
-          $("det-" + t.id).value = bucket[t.id].detail;
-          $("task-" + t.id).classList.toggle("done", bucket[t.id].done);
-        });
-        $("walk").checked = state.walk;
-        $("task-walk").classList.toggle("done", state.walk);
-        applyLang(data.lang === "en" ? "en" : "pt");
+        var clean = normalizeState(JSON.parse(String(reader.result)));
+        if(!clean) throw new Error("formato");
+        state = clean;
+        syncStateToDom();
+        syncTimerFromState();
+        applyLang(state.lang);
+        saveStateNow();
         setStatus(T().statusImported(dayNumber()));
       }catch(err){
         setStatus(T().statusInvalid);
@@ -1042,6 +1185,22 @@ footer strong{color:var(--text2)}
   /* ---------- timer ---------- */
   var timer = { total:120*60, left:120*60, running:false, handle:null, audio:null,
                 labelKey:"timerStart", doneShown:false };
+  function persistTimer(){
+    state.timer = {total:timer.total,left:timer.left};
+    saveStateNow();
+  }
+  function syncTimerFromState(){
+    if(timer.running) stopTimer();
+    timer.total = state.timer.total;
+    timer.left = state.timer.left;
+    timer.doneShown = false;
+    Array.prototype.forEach.call(document.querySelectorAll(".chip"), function(chip){
+      var minutes = parseInt(chip.getAttribute("data-min"), 10) || 120;
+      chip.setAttribute("aria-pressed", minutes * 60 === timer.total ? "true" : "false");
+    });
+    $("timerStatus").textContent = "";
+    drawTimer();
+  }
   function fmtTimer(s){
     var h = Math.floor(s/3600), m = Math.floor((s%3600)/60), sec = s%60;
     var mm = h > 0 ? String(m).padStart(2,"0") : String(m);
@@ -1081,10 +1240,11 @@ footer strong{color:var(--text2)}
       timer.doneShown = false;
       $("timerStatus").textContent = "";
       drawTimer();
+      persistTimer();
     });
   });
   $("timerToggle").addEventListener("click", function(){
-    if(timer.running){ stopTimer("timerResume"); return; }
+    if(timer.running){ stopTimer("timerResume"); persistTimer(); return; }
     if(timer.left <= 0) timer.left = timer.total;
     try{
       timer.audio = timer.audio || new (window.AudioContext || window.webkitAudioContext)();
@@ -1101,6 +1261,7 @@ footer strong{color:var(--text2)}
         timer.left = 0; drawTimer(); stopTimer("timerRestart");
         timer.doneShown = true;
         $("timerStatus").textContent = T().timerDone;
+        persistTimer();
         beep();
         return;
       }
@@ -1109,11 +1270,30 @@ footer strong{color:var(--text2)}
   });
   $("timerReset").addEventListener("click", function(){
     stopTimer(); timer.left = timer.total; timer.doneShown = false;
-    $("timerStatus").textContent = ""; drawTimer();
+    $("timerStatus").textContent = ""; drawTimer(); persistTimer();
   });
 
-  drawTimer();
-  applyLang("pt");
+  $("btnReset").addEventListener("click", function(){
+    if(!window.confirm(T().resetConfirm)) return;
+    var lang = state.lang;
+    state = normalizeState({
+      lang:lang, name:"", start:todayISO(), vagas:0, walk:false,
+      daily:{}, weekly:{}, writeup:{}, history:[], timer:{total:120*60,left:120*60}
+    });
+    syncStateToDom();
+    syncTimerFromState();
+    applyLang(lang);
+    saveStateNow();
+    setStatus(T().statusReset);
+  });
+
+  var hadSavedState = loadSavedState();
+  syncStateToDom();
+  syncTimerFromState();
+  applyLang(state.lang);
+  if(storageProblem) updateSaveStatus(storageProblem);
+  else if(hadSavedState) updateSaveStatus("saved");
+  else saveStateNow();
 })();
 </script>
 </body>
